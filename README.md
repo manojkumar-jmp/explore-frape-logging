@@ -1,17 +1,19 @@
 # Logging in Frappe Framework
+Frappe Framework provides a built-in error logging system that captures exceptions, records them in the database (Desk Logs) / file (Server Logs), and optionally notifies developers or system managers. This ensures that errors can be tracked, diagnosed, and resolved efficiently.
+
 Frappe uses:
  * Python logging module
  * Its own logger names (frappe, bench, web and werkzeug (in dev mode)
    * If you don’t specify a logger name, Frappe may create a logger that does not have a file handler. Thus, no file output.
      ```
-     frappe.logger("frappe").info("This is an info message in frappe.log")
-     frappe.logger().info("This message will not log in frappe.log")    
+     frappe.logger("frappe").warning("This is an warning message in frappe.log")
+     frappe.logger().warning("This message will not log in frappe.log")    
  * Its own handlers (file handlers / stderr handlers)
  * Per-app logger configuration
    * allow_site=True ensures log goes to site logs directory
      ```
      logger = frappe.logger("frappe", allow_site=True)
-     logger.info("This will be written to frappe.log")
+     logger.warning("This will be written to frappe.log")
      ```
 Frappe's internal logger has two levels:
   * Logger level — controlled by "log_level"
@@ -80,3 +82,32 @@ common_site_config.json / site_config.json
 
                          SERVER-SIDE RAW LOG FILES
    frappe.log │ web.log │ worker.log │ worker.error.log │ scheduler.log
+
+### Changing the log level for both Logger and Handler levels in production without restarting
+Below method works to change log levels at runtime, it will not persist after a server restart.
+#### Step 1: Dynamically Modify Logger Level
+  ```
+  import frappe
+  import logging
+  
+  # Get the 'frappe' logger
+  logger = frappe.logger("frappe")
+  
+  # Change the logger level to DEBUG
+  logger.setLevel(logging.DEBUG)
+  ```
+
+#### Step 2: Dynamically Modify Handler Level
+  ```
+  import logging
+  import frappe
+  
+  # Get the 'frappe' logger
+  logger = frappe.logger("frappe")
+  
+  # Access the first handler (could be more than one)
+  for handler in logger.handlers:
+      handler.setLevel(logging.DEBUG)  # Set to DEBUG level for the handler
+```
+  
+
